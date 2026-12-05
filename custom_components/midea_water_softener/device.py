@@ -152,9 +152,22 @@ class WaterSoftenerDevice:
                     ) from exc
             else:
                 self._set_mode(_MODE_LOCAL)
+                self._log_reply(_MODE_LOCAL, message, reply)
                 return bytearray(reply)
             await self._cloud.ensure_logged_in()
-        return await self._cloud.send_command(self._device_id, message)
+        reply = await self._cloud.send_command(self._device_id, message)
+        self._log_reply(_MODE_CLOUD, message, reply)
+        return reply
+
+    def _log_reply(self, mode: str, message: bytes, reply: bytes | None) -> None:
+        """Log the raw reply as hex at debug level, so it can become a test fixture."""
+        _LOGGER.debug(
+            "[%s] Reply via %s to %s: %s",
+            self.name,
+            mode,
+            message.hex(),
+            reply.hex() if reply is not None else None,
+        )
 
     async def refresh_status(self) -> dict | None:
         """Poll the device and return updated attributes, or None on failure."""
