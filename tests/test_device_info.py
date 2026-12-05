@@ -45,13 +45,13 @@ def _entities(entry):
 
 def test_old_style_entry_gives_the_same_device_info_on_every_entity():
     for entity in _entities(_entry(OLD_DATA)):
-        assert dict(entity.device_info) == OLD_DEVICE_INFO, type(entity).__name__
+        assert entity.device_info.as_dict() == OLD_DEVICE_INFO, type(entity).__name__
 
 
 def test_helper_for_an_old_style_entry():
     from custom_components.midea_water_softener.device_info import build_device_info
 
-    assert dict(build_device_info(_entry(OLD_DATA))) == OLD_DEVICE_INFO
+    assert build_device_info(_entry(OLD_DATA)).as_dict() == OLD_DEVICE_INFO
 
 
 def test_helper_uses_the_saved_model_and_serial_number():
@@ -60,18 +60,18 @@ def test_helper_uses_the_saved_model_and_serial_number():
     info = build_device_info(
         _entry({**OLD_DATA, "model": "MODEL-X", "serial_number": "SN0001"})
     )
-    assert info["model"] == "MODEL-X"
-    assert info["serial_number"] == "SN0001"
-    assert info["identifiers"] == OLD_DEVICE_INFO["identifiers"]
-    assert info["name"] == "Test softener"
-    assert info["manufacturer"] == "Midea"
+    assert info.model == "MODEL-X"
+    assert info.serial_number == "SN0001"
+    assert info.identifiers == OLD_DEVICE_INFO["identifiers"]
+    assert info.name == "Test softener"
+    assert info.manufacturer == "Midea"
 
 
 def test_helper_ignores_an_empty_saved_model():
     from custom_components.midea_water_softener.device_info import build_device_info
 
     info = build_device_info(_entry({**OLD_DATA, "model": "", "serial_number": ""}))
-    assert dict(info) == OLD_DEVICE_INFO
+    assert info.as_dict() == OLD_DEVICE_INFO
 
 
 # --- config flow saves the model and serial number -------------------------
@@ -134,3 +134,16 @@ async def test_new_entry_without_a_model_saves_neither_key(
     data = await _run_flow(hass, make_session, _appliance(productModel="", sn=""))
     assert "model" not in data
     assert "serial_number" not in data
+
+
+def test_helper_uses_the_device_info_as_a_dataclass(caplog):
+    # Home Assistant 2026.12 made DeviceInfo a dataclass; dict-style use logs
+    # this and stops working in Home Assistant 2027.12.
+    from custom_components.midea_water_softener.device_info import build_device_info
+
+    build_device_info(
+        _entry({**OLD_DATA, "model": "MODEL-X", "serial_number": "SN0001"})
+    )
+
+    reports = [r.getMessage() for r in caplog.records]
+    assert [m for m in reports if "as device infos are dataclasses" in m] == []
