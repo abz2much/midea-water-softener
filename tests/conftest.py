@@ -155,3 +155,23 @@ def status_packet(set_bytes: dict[int, int] | None = None, body_len: int = 53) -
     for index, value in (set_bytes or {}).items():
         body[index] = value
     return _build_message(MessageType.query, None, body)
+
+
+@pytest.fixture(autouse=True)
+def no_deprecated_home_assistant_calls(caplog):
+    """Fail any test in which Home Assistant reports a deprecated call.
+
+    Home Assistant logs "Detected that custom integration ..." (with hass set up)
+    or "Detected code that ..." (without) for a call that stops working in a
+    later release. This is how the DeviceInfo change in 2026.12 surfaced.
+    """
+    yield
+    reports = [
+        record.getMessage()
+        for phase in ("setup", "call")
+        for record in caplog.get_records(phase)
+        if record.name.startswith("homeassistant")
+        and record.getMessage().startswith(("Detected that", "Detected code that"))
+    ]
+    if reports:
+        pytest.fail("Home Assistant reported deprecated calls:\n" + "\n".join(reports))
