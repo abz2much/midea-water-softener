@@ -44,7 +44,7 @@ class WaterSoftenerCoordinator(DataUpdateCoordinator[dict]):
             raise UpdateFailed(f"Cannot reach the Midea cloud: {exc}") from None
         except InvalidAuth as exc:
             raise ConfigEntryAuthFailed("Midea login failed: check your password") from exc
-        except Exception:
+        except Exception:  # noqa: BLE001 - any other failure is a failed poll
             _LOGGER.error(
                 "[%s] Unexpected exception during refresh_status:\n%s",
                 self.device.name,

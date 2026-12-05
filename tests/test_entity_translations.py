@@ -15,8 +15,14 @@ from custom_components.midea_water_softener.number import (
     WaterSoftenerLeakLimitNumber,
     WaterSoftenerNumber,
 )
-from custom_components.midea_water_softener.sensor import SENSOR_DESCRIPTIONS, WaterSoftenerSensor
-from custom_components.midea_water_softener.switch import SWITCH_DESCRIPTIONS, WaterSoftenerSwitch
+from custom_components.midea_water_softener.sensor import (
+    SENSOR_DESCRIPTIONS,
+    WaterSoftenerSensor,
+)
+from custom_components.midea_water_softener.switch import (
+    SWITCH_DESCRIPTIONS,
+    WaterSoftenerSwitch,
+)
 from custom_components.midea_water_softener.time import RegenTimeEntity
 
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "midea_water_softener"

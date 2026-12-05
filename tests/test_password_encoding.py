@@ -6,7 +6,7 @@ import pytest
 from custom_components.midea_water_softener.cloud import InvalidAuth
 from custom_components.midea_water_softener.security import MSmartSecurity
 
-from .conftest import LOGIN, login_ok
+from .conftest import LOGIN
 
 PASSWORDS = ["café", "£pound", "päss中文"]
 

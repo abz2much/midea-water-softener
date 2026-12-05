@@ -39,7 +39,7 @@ STEP_USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_ACCOUNT): str,
         vol.Required(CONF_PASSWORD): str,
-        vol.Required(CONF_SERVER, default=list(SERVERS.keys())[0]): vol.In(list(SERVERS.keys())),
+        vol.Required(CONF_SERVER, default=next(iter(SERVERS))): vol.In(list(SERVERS.keys())),
     }
 )
 
@@ -245,7 +245,7 @@ class WaterSoftenerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 data = {k: v for k, v in entry.data.items() if k not in _LOCAL_KEYS}
                 return self.async_update_reload_and_abort(entry, data=data)
 
-            api_url = SERVERS.get(entry.data[CONF_SERVER], list(SERVERS.values())[0])
+            api_url = SERVERS.get(entry.data[CONF_SERVER], next(iter(SERVERS.values())))
             cloud = MSmartHomeCloud(
                 async_get_clientsession(self.hass),
                 entry.data[CONF_ACCOUNT],
@@ -287,7 +287,7 @@ class WaterSoftenerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            api_url = SERVERS.get(entry.data[CONF_SERVER], list(SERVERS.values())[0])
+            api_url = SERVERS.get(entry.data[CONF_SERVER], next(iter(SERVERS.values())))
             cloud = MSmartHomeCloud(
                 async_get_clientsession(self.hass),
                 entry.data[CONF_ACCOUNT],

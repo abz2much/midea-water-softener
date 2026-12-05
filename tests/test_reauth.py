@@ -37,7 +37,7 @@ def _entry() -> MockConfigEntry:
         data={
             CONF_ACCOUNT: "user@example.com",
             "password": "old-password",
-            CONF_SERVER: list(SERVERS)[0],
+            CONF_SERVER: next(iter(SERVERS)),
             CONF_DEVICE_ID: 123456,
             CONF_DEVICE_NAME: "Test softener",
             "scan_interval": 30,

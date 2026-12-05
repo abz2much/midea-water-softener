@@ -17,14 +17,12 @@ from custom_components.midea_water_softener.const import (
     CONF_ACCOUNT,
     CONF_DEVICE_ID,
     CONF_SERVER,
-    DOMAIN,
     SERVERS,
 )
 
 from .conftest import (
     EXPIRED,
     LOGIN,
-    LOGIN_ID,
     ROUTER,
     SEND,
     login_ok,
@@ -80,7 +78,7 @@ def _entry() -> MagicMock:
     entry.data = {
         CONF_ACCOUNT: "user@example.com",
         "password": "fake-password",
-        CONF_SERVER: list(SERVERS)[0],
+        CONF_SERVER: next(iter(SERVERS)),
         CONF_DEVICE_ID: DEVICE,
     }
     return entry

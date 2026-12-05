@@ -13,7 +13,13 @@ from pytest_homeassistant.common import (
     async_fire_time_changed,
 )
 
-from custom_components.midea_water_softener import binary_sensor, button, number, sensor, switch
+from custom_components.midea_water_softener import (
+    binary_sensor,
+    button,
+    number,
+    sensor,
+    switch,
+)
 from custom_components.midea_water_softener import time as time_platform
 from custom_components.midea_water_softener.const import DOMAIN
 

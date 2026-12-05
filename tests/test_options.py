@@ -4,7 +4,6 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -35,7 +34,7 @@ def _entry(**extra) -> MockConfigEntry:
         data={
             CONF_ACCOUNT: "user@example.com",
             "password": "fake-password",
-            CONF_SERVER: list(SERVERS)[0],
+            CONF_SERVER: next(iter(SERVERS)),
             CONF_DEVICE_ID: 123456,
             CONF_DEVICE_NAME: "Test softener",
             "scan_interval": 45,
