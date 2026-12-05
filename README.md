@@ -38,7 +38,7 @@ Custom Home Assistant integration for the **Midea QS2476-90** water softener (9 
 
 ## Requirements
 
-- Home Assistant 2025.8 or newer
+- Home Assistant 2026.11 or newer
 - A **MSmartHome** account with the water softener already added in the app
 - The `pycryptodome` and `midea-local` Python packages (installed automatically)
 

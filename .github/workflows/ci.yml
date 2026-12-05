@@ -22,6 +22,22 @@ jobs:
       - run: pip install -r requirements_test.txt
       - run: pytest
 
+  pytest-minimum:
+    name: pytest (minimum Home Assistant)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      # The oldest Home Assistant hacs.json allows. pytest-homeassistant's
+      # version is the Home Assistant version it installs.
+      - run: pip install -r requirements_test.txt
+      - run: pip install pytest-homeassistant==2026.11.0
+      - run: pytest
+
   ruff:
     name: ruff
     runs-on: ubuntu-latest
