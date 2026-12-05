@@ -1,8 +1,9 @@
 """Switch entities for the Midea water softener."""
 from __future__ import annotations
 
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Any, Callable, Coroutine
+from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -16,8 +17,8 @@ from .const import (
     ATTR_SOFTEN,
 )
 from .coordinator import WaterSoftenerConfigEntry, WaterSoftenerCoordinator
-from .device_info import build_device_info, unique_id_prefix
 from .device import WaterSoftenerDevice
+from .device_info import build_device_info, unique_id_prefix
 
 
 @dataclass(frozen=True, kw_only=True)

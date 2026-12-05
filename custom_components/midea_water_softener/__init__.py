@@ -97,7 +97,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WaterSoftenerConfigEntry
     if cloud is not None and cloud.is_logged_in:
         _LOGGER.debug("Reusing existing cloud session for %s", device_name)
     else:
-        api_url = SERVERS.get(server, list(SERVERS.values())[0])
+        api_url = SERVERS.get(server, next(iter(SERVERS.values())))
         session = async_get_clientsession(hass)
         cloud = MSmartHomeCloud(session, account, password, api_url)
         try:

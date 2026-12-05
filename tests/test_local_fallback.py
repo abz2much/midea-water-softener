@@ -28,7 +28,7 @@ from custom_components.midea_water_softener.message import (
     build_set_inlet,
 )
 
-from .conftest import LOGIN, ROUTER, SEND, login_ok, send_reply, status_packet
+from .conftest import LOGIN, ROUTER, SEND, send_reply, status_packet
 
 PKG = "custom_components.midea_water_softener"
 DEVICE = 123456

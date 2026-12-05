@@ -9,9 +9,18 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.midea_water_softener.binary_sensor import WaterSoftenerLeakSensor
 from custom_components.midea_water_softener.button import RegenNowButton
-from custom_components.midea_water_softener.number import NUMBER_DESCRIPTIONS, WaterSoftenerNumber
-from custom_components.midea_water_softener.sensor import SENSOR_DESCRIPTIONS, WaterSoftenerSensor
-from custom_components.midea_water_softener.switch import SWITCH_DESCRIPTIONS, WaterSoftenerSwitch
+from custom_components.midea_water_softener.number import (
+    NUMBER_DESCRIPTIONS,
+    WaterSoftenerNumber,
+)
+from custom_components.midea_water_softener.sensor import (
+    SENSOR_DESCRIPTIONS,
+    WaterSoftenerSensor,
+)
+from custom_components.midea_water_softener.switch import (
+    SWITCH_DESCRIPTIONS,
+    WaterSoftenerSwitch,
+)
 from custom_components.midea_water_softener.time import RegenTimeEntity
 
 from .conftest import LOGIN, login_ok

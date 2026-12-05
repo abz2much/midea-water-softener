@@ -45,9 +45,8 @@ async def test_poll_with_cloud_down_raises_update_failed_without_traceback(
     make_session, make_cloud, caplog
 ):
     device = await _device(make_session, make_cloud, {SEND: [DOWN]})
-    with caplog.at_level(logging.DEBUG):
-        with pytest.raises(UpdateFailed):
-            await _coordinator(device)._async_update_data()
+    with caplog.at_level(logging.DEBUG), pytest.raises(UpdateFailed):
+        await _coordinator(device)._async_update_data()
 
     assert not [r for r in caplog.records if r.exc_info]
     assert "Traceback" not in caplog.text

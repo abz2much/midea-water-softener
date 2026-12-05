@@ -1,8 +1,8 @@
 """Number entities for the Midea water softener."""
 from __future__ import annotations
 
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Callable, Coroutine
 
 from homeassistant.components.number import (
     NumberDeviceClass,
@@ -26,8 +26,8 @@ from .const import (
     LEAK_LIMIT_STEP_L,
 )
 from .coordinator import WaterSoftenerConfigEntry, WaterSoftenerCoordinator
-from .device_info import build_device_info, unique_id_prefix
 from .device import WaterSoftenerDevice
+from .device_info import build_device_info, unique_id_prefix
 
 
 @dataclass(frozen=True, kw_only=True)

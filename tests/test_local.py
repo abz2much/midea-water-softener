@@ -5,6 +5,7 @@ import asyncio
 import os
 import socket
 from hashlib import sha256
+from typing import Self
 
 import pytest
 from Crypto.Util.strxor import strxor
@@ -53,7 +54,7 @@ class FakeSoftener:
         self.open_now = 0  # connections being handled right now
         self.most_open = 0
 
-    async def __aenter__(self) -> FakeSoftener:
+    async def __aenter__(self) -> Self:
         self._server = await asyncio.start_server(self._handle, "127.0.0.1", 0)
         self.port = self._server.sockets[0].getsockname()[1]
         return self

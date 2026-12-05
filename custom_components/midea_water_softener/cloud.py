@@ -10,7 +10,7 @@ import datetime
 import json
 import logging
 import time
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
 from secrets import token_hex
 
 import aiohttp
@@ -154,7 +154,7 @@ class MSmartHomeCloud:
             ) as resp:
                 raw = await resp.read()
                 body = json.loads(raw)
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
+        except (TimeoutError, aiohttp.ClientError, ValueError) as exc:
             _LOGGER.debug("Request to %s failed: %s", endpoint, exc)
             raise CannotConnect(f"Cannot reach the Midea cloud ({endpoint})") from exc
 
@@ -273,7 +273,7 @@ class MSmartHomeCloud:
             try:
                 self._security.set_aes_keys(encrypted_key, encrypted_iv)
                 _LOGGER.debug("Session AES keys set successfully")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - login carries on; only sends fail
                 _LOGGER.warning("Could not set session AES keys: %s", exc)
         else:
             _LOGGER.warning(
@@ -412,6 +412,6 @@ class MSmartHomeCloud:
         try:
             dec_reply = self._security.aes_decrypt(reply_hex)
             return _dec_string_to_bytes(dec_reply)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a bad reply is logged and read as none
             _LOGGER.warning("Failed to decode reply from device %s: %s", device_id, exc)
             return None

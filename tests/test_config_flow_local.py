@@ -1,6 +1,7 @@
 """Local setup: fetch the token and key, test the connection, save them."""
 from __future__ import annotations
 
+from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
@@ -48,8 +49,8 @@ TOKEN_ERROR = {"code": 3004, "msg": "value is illegal"}
 class FakeTransport:
     """Stands in for LocalTransport. `works` lists the tokens that connect."""
 
-    works: set[str] = set()
-    made: list[tuple] = []
+    works: ClassVar[set[str]] = set()
+    made: ClassVar[list[tuple]] = []
 
     def __init__(self, host, device_id, token, key, **kwargs) -> None:
         FakeTransport.made.append((host, device_id, token, key))
@@ -117,7 +118,7 @@ async def test_new_setup_with_local_saves_host_token_and_key(
     hass, make_session, transport
 ):
     transport.works = {TOKEN_1}
-    result, session, patcher = await _to_local_step(
+    result, _session, patcher = await _to_local_step(
         hass, make_session, [token_reply(1, TOKEN_1, KEY_1), NO_TOKENS]
     )
     result = await _submit(hass, result, HOST)

@@ -22,6 +22,19 @@ jobs:
       - run: pip install -r requirements_test.txt
       - run: pytest
 
+  ruff:
+    name: ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+      # Pinned, so a new ruff release with new default rules cannot fail CI on
+      # its own. Default rules, no config file.
+      - run: pip install ruff==0.17.6
+      - run: ruff check --output-format=github .
+
   hacs:
     name: HACS validation
     runs-on: ubuntu-latest

@@ -15,13 +15,19 @@ def pack_of(message: bytes) -> list[int]:
     return list(message[-6:-1])
 
 
-def _device(reply=bytearray(b"\x01")):
+# Default reply: a fresh one-byte acknowledgement. None means the send failed.
+_ACK = object()
+
+
+def _device(reply=_ACK):
+    if reply is _ACK:
+        reply = bytearray(b"\x01")
     cloud = MagicMock()
     cloud.send_command = AsyncMock(return_value=reply)
     return WaterSoftenerDevice(cloud, 123456, "Test softener"), cloud
 
 
-def _entity(protection_on, reply=bytearray(b"\x01"), threshold=500):
+def _entity(protection_on, reply=_ACK, threshold=500):
     from custom_components.midea_water_softener.number import (
         LEAK_LIMIT_DESCRIPTION,
         WaterSoftenerLeakLimitNumber,
@@ -53,7 +59,7 @@ def test_builder_puts_the_off_state_in_value():
 
 
 def test_the_set_unit_is_one_constant(monkeypatch):
-    import custom_components.midea_water_softener.message as message
+    from custom_components.midea_water_softener import message
 
     monkeypatch.setattr(message, "LEAK_LIMIT_SET_UNIT_L", 1)
     assert pack_of(message.build_set_leak_limit(True, 500)) == [0x0A, 0x01, 0x01, 500 & 0xFF, 500 >> 8]
@@ -103,7 +109,9 @@ async def test_the_value_comes_from_the_status_in_litres():
 
 
 def test_the_description():
-    from custom_components.midea_water_softener.number import LEAK_LIMIT_DESCRIPTION as d
+    from custom_components.midea_water_softener.number import (
+        LEAK_LIMIT_DESCRIPTION as d,
+    )
 
     assert d.key == "leak_limit"
     assert d.translation_key == "leak_limit"
@@ -114,6 +122,8 @@ def test_the_description():
 
 def test_the_maximum_is_what_one_status_byte_can_read_back():
     # The status carries the limit in one byte, in units of 10 L: 255 * 10 = 2550 L.
-    from custom_components.midea_water_softener.number import LEAK_LIMIT_DESCRIPTION as d
+    from custom_components.midea_water_softener.number import (
+        LEAK_LIMIT_DESCRIPTION as d,
+    )
 
     assert d.native_max_value == 255 * 10 == 2550
