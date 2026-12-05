@@ -49,7 +49,7 @@ def test_binary_sensor_identity_and_class():
     assert entity.translation_key == "leak_detected"
     assert entity.device_class == BinarySensorDeviceClass.MOISTURE
     assert entity.unique_id == "123456_leak_detected"
-    assert ("midea_water_softener", "123456") in entity.device_info["identifiers"]
+    assert ("midea_water_softener", "123456") in entity.device_info.identifiers
 
 
 def test_binary_sensor_state_follows_the_data():

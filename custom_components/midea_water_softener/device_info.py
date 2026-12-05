@@ -20,12 +20,15 @@ def unique_id_prefix(entry: ConfigEntry) -> str:
 
 
 def build_device_info(entry: ConfigEntry) -> DeviceInfo:
-    info = DeviceInfo(
+    # Keyword fields only: Home Assistant 2026.12 made DeviceInfo a dataclass,
+    # and setting it like a dict stops working in 2027.12.
+    optional = {}
+    if serial_number := entry.data.get(CONF_SERIAL_NUMBER):
+        optional["serial_number"] = serial_number
+    return DeviceInfo(
         identifiers={(DOMAIN, str(entry.data["device_id"]))},
         name=entry.data.get("device_name", "Water Softener"),
         manufacturer="Midea",
         model=entry.data.get(CONF_MODEL) or DEFAULT_MODEL,
+        **optional,
     )
-    if serial_number := entry.data.get(CONF_SERIAL_NUMBER):
-        info["serial_number"] = serial_number
-    return info
