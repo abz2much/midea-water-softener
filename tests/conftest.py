@@ -7,7 +7,7 @@ from hashlib import sha256
 
 import pytest
 from Crypto.Cipher import AES
-from Crypto.Util.Padding import pad
+from Crypto.Util.Padding import pad, unpad
 
 from custom_components.midea_water_softener.cloud import MSmartHomeCloud
 from custom_components.midea_water_softener.message import MessageType, _build_message
@@ -94,6 +94,7 @@ class FakeSession:
     def __init__(self, routes: dict[str, list]) -> None:
         self._routes = {k: deque(v) for k, v in routes.items()}
         self.calls: list[str] = []
+        self.bodies: list[tuple[str, str]] = []
 
     def count(self, endpoint: str) -> int:
         return self.calls.count(endpoint)
@@ -101,10 +102,26 @@ class FakeSession:
     def post(self, url, data=None, headers=None, timeout=None):
         endpoint = url.split("alias=", 1)[1]
         self.calls.append(endpoint)
+        self.bodies.append((endpoint, data))
         queue = self._routes.get(endpoint)
         if not queue:
             raise AssertionError(f"Unexpected call to {endpoint}")
         return _FakeContext(queue.popleft())
+
+
+def sent_frames(session: FakeSession) -> list[bytes]:
+    """The frames sent to the device through transparent/send, decrypted."""
+    frames = []
+    for endpoint, data in session.bodies:
+        if endpoint != SEND:
+            continue
+        cipher = AES.new(
+            SESSION_KEY.encode("ascii"), AES.MODE_CBC, iv=SESSION_IV.encode("ascii")
+        )
+        order = bytes.fromhex(json.loads(data)["order"])
+        text = unpad(cipher.decrypt(order), 16).decode("ascii")
+        frames.append(bytes(int(part) & 0xFF for part in text.split(",")))
+    return frames
 
 
 @pytest.fixture
